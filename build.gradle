@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'wtf.gavinstrikes'
+version = '0.1.0'
+sourceCompatibility = '17'
+
+application {
+    mainClass = 'wtf.gavinstrikes.gsmusic.Main'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.javalin:javalin:6.4.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    implementation 'net.jthink:jaudiotagger:3.0.1'
+    implementation 'ch.qos.logback:logback-classic:1.5.6'
+    implementation 'org.yaml:snakeyaml:2.3'
+}
+
+tasks.register('generateVersionProperties') {
+    def out = file("$buildDir/resources/main/version.properties")
+    outputs.file(out)
+    doLast {
+        out.parentFile.mkdirs()
+        out.text = "version=${project.version}\n"
+    }
+}
+processResources.dependsOn('generateVersionProperties')
+
+jar {
+    manifest {
+        attributes 'Main-Class': application.mainClass
+    }
+}
